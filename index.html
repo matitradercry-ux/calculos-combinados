@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>⚡ Calculadora Combinada Animada - Con Filtro de Auxiliares</title>
+    <style>
+        :root {
+            --bg-main: #f8fafc;
+            --panel-bg: #ffffff;
+            --text-dark: #1e293b;
+            --primary: #4f46e5;
+            --accent-terms: #ff007f;
+            --accent-parenthesis: #06b6d4;
+            --accent-md: #eab308;
+            --accent-as: #10b981;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-dark);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        header {
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            color: white;
+            padding: 25px 20px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 800;
+        }
+
+        main {
+            max-width: 1000px;
+            width: 100%;
+            margin: 25px auto;
+            padding: 0 20px;
+            box-sizing: border-box;
+        }
+
+        .panel {
+            background-color: var(--panel-bg);
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.02);
+            margin-bottom: 20px;
+        }
+
+        .controls-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 12px;
+            flex: 1;
+            min-width: 300px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            padding: 12px 18px;
+            border: 2px solid #cbd5e1;
+            border-radius: 12px;
+            font-size: 18px;
+            font-family: monospace;
+            font-weight: bold;
+            color: #0f172a;
+            background-color: #f1f5f9;
+            transition: all 0.2s;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary);
+            background-color: #fff;
+        }
+
+        .btn-calc {
+            background: #10b981;
+            color: white;
+            border: none;
+            padding: 0 22px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-calc:hover { background: #059669; }
+
+        /* BOTÓN DE MOSTRAR / OCULTAR */
+        .btn-toggle-aux {
+            background-color: #3b82f6;
+            color: white;
+            border: none;
+            padding: 12px 18px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+            box-shadow: 0 4px 6px rgba(59, 130, 246, 0.1);
+        }
+        .btn-toggle-aux.hidden-mode {
+            background-color: #64748b;
+        }
+
+        .examples {
+            margin-top: 12px;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .example-badge {
+            background-color: #e2e8f0;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-family: monospace;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .example-badge:hover {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        /* FILAS Y GRILLAS */
+        .step-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            margin-bottom: 15px;
+            transition: grid-template-columns 0.3s ease;
+        }
+
+        .step-row.hide-aux-layout {
+            grid-template-columns: 1fr 0fr;
+            gap: 0px;
+        }
+
+        .step-card {
+            border-left: 5px solid #cbd5e1;
+            background-color: #fff;
+            padding: 15px 20px;
+            border-radius: 0 12px 12px 0;
+            border: 1px solid #f1f5f9;
+            border-left: 5px solid #cbd5e1;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.01);
+        }
+
+        /* HOJA AUXILIAR */
+        .aux-card {
+            background-color: #fefce8;
+            border: 2px dashed #fef08a;
+            border-left: 4px solid #eab308;
+            border-radius: 12px;
+            padding: 15px;
+            font-family: monospace;
+            font-size: 13px;
+            color: #451a03;
+            overflow: hidden;
+            transition: all 0.2s ease;
+        }
+
+        .step-row.hide-aux-layout .aux-card {
+            display: none;
+        }
+
+        .aux-title {
+            font-size: 11px;
+            font-weight: bold;
+            color: #a16207;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            border-bottom: 1px dashed #fef08a;
+            padding-bottom: 4px;
+        }
+
+        .step-num { font-size: 11px; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 3px; }
+        .step-expr { font-size: 20px; font-family: monospace; font-weight: bold; margin: 6px 0; }
+        .step-desc { font-size: 13px; color: #475569; }
+
+        .type-parenthesis { border-left-color: var(--accent-parenthesis); color: var(--accent-parenthesis); }
+        .type-md { border-left-color: var(--accent-md); color: #b45309; }
+        .type-as { border-left-color: var(--accent-as); color: var(--accent-as); }
+        .type-terms { border-left-color: var(--accent-terms); color: var(--accent-terms); }
+        .type-final { border-left-color: #10b981; color: #10b981; background-color: #f0fdf4; }
+
+        .term-block {
+            display: inline-block;
+            background-color: #fce7f3;
+            border: 2px dashed var(--accent-terms);
+            padding: 3px 6px;
+            margin: 2px;
+            border-radius: 6px;
+            color: #9d174d;
+        }
+
+        .highlight-op {
+            background-color: #fef08a;
+            padding: 2px 4px;
+            border-radius: 4px;
+            border: 1px solid #facc15;
+            color: #000;
+        }
+
+        footer { text-align: center; padding: 20px; color: #94a3b8; font-size: 11px; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>⚡ Calculadora Didáctica Interactiva</h1>
+        <p>Resolución guiada con control de vista para el aula</p>
+    </header>
+
+    <main>
+        <div class="panel">
+            <h3 style="margin-top:0; font-size: 14px; color:#64748b;">📝 Ingresá la operación combinada o con decimales:</h3>
+            
+            <div class="controls-row">
+                <div class="input-area">
+                    <input type="text" id="expression-input" value="0.5 / 0.2">
+                    <button class="btn-calc" id="btn-process">¡Resolver! 🚀</button>
+                </div>
+                
+                <button class="btn-toggle-aux" id="btn-toggle-view">
+                    <span id="eye-icon">👁️</span> <span id="btn-text">Cálculos Auxiliares: Visibles</span>
+                </button>
+            </div>
+
+            <div class="examples">
+                <span class="example-badge" onclick="loadExample('0.5 / 0.2')">0.5 / 0.2 (Como tu dibujo)</span>
+                <span class="example-badge" onclick="loadExample('2.4 / 0.6 + 1.5 * 2')">2.4 / 0.6 + 1.5 * 2</span>
+                <span class="example-badge" onclick="loadExample('12 * 4 - (8.4 / 2)')">12 * 4 - (8.4 / 2)</span>
+            </div>
+        </div>
+
+        <div id="steps-container"></div>
+    </main>
+
+    <footer>
+        Laboratorio Pedagógico de Matemática • Conversión Automática de Coma Decimal.
+    </footer>
+
+    <script>
+        let showAuxiliaries = true;
+
+        document.getElementById('btn-process').addEventListener('click', processExpression);
+        document.getElementById('btn-toggle-view').addEventListener('click', toggleAuxiliaryView);
+
+        function loadExample(text) {
+            document.getElementById('expression-input').value = text;
+            processExpression();
+        }
+
+        function toggleAuxiliaryView() {
+            showAuxiliaries = !showAuxiliaries;
+            const btn = document.getElementById('btn-toggle-view');
+            const icon = document.getElementById('eye-icon');
+            const text = document.getElementById('btn-text');
+            
+            if(showAuxiliaries) {
+                btn.classList.remove('hidden-mode');
+                icon.innerText = "👁️";
+                text.innerText = "Cálculos Auxiliares: Visibles";
+            } else {
+                btn.classList.add('hidden-mode');
+                icon.innerText = "🙈";
+                text.innerText = "Cálculos Auxiliares: Ocultos";
+            }
+            
+            // Re-aplicar clases a todas las filas actuales en pantalla
+            document.querySelectorAll('.step-row').forEach(row => {
+                if(!row.classList.contains('full-width-row')) {
+                    row.classList.toggle('hide-aux-layout', !showAuxiliaries);
+                }
+            });
+        }
+
+        function processExpression() {
+            const container = document.getElementById('steps-container');
+            container.innerHTML = "";
+            
+            let expr = document.getElementById('expression-input').value.replace(/\s+/g, '');
+            if(!expr) return;
+
+            showTermsStep(expr, container);
+
+            let currentExpr = expr;
+            let safetyLoop = 0;
+
+            while (hasOperations(currentExpr) && safetyLoop < 20) {
+                safetyLoop++;
+                let nextStep = findNextAction(currentExpr);
+                if (!nextStep) break;
+
+                let row = document.createElement('div');
+                row.className = "step-row";
+                if (!showAuxiliaries) row.classList.add('hide-aux-layout');
+
+                let card = document.createElement('div');
+                card.className = `step-card type-${nextStep.type}`;
+                card.innerHTML = `
+                    <div class="step-num">${nextStep.title}</div>
+                    <div class="step-expr">${formatExpressionWithHighlight(currentExpr, nextStep.subStr, nextStep.result)}</div>
+                    <div class="step-desc">${nextStep.desc}</div>
+                `;
+                row.appendChild(card);
+
+                // Solo agregar bloque auxiliar si es multiplicación o división
+                if (nextStep.opType === '*' || nextStep.opType === '/') {
+                    let auxCard = document.createElement('div');
+                    auxCard.className = "aux-card";
+                    auxCard.innerHTML = `
+                        <div class="aux-title">📝 Cuenta Paso a Paso</div>
+                        <pre style="margin:0; font-family:monospace; line-height:1.3;">${generateDecimalAuxMath(nextStep.num1, nextStep.num2, nextStep.opType)}</pre>
+                    `;
+                    row.appendChild(auxCard);
+                } else {
+                    let empty = document.createElement('div');
+                    row.appendChild(empty);
+                }
+
+                container.appendChild(row);
+                currentExpr = currentExpr.replace(nextStep.subStr, nextStep.result);
+            }
+
+            // Fila final fija
+            let finalRow = document.createElement('div');
+            finalRow.className = "step-row full-width-row";
+            let finalCard = document.createElement('div');
+            finalCard.className = "step-card type-final";
+            finalCard.style.gridColumn = "1 / span 2";
+            finalCard.innerHTML = `
+                <div class="step-num">🎉 ¡Llegamos al final!</div>
+                <div class="step-expr">= ${parseFloat(currentExpr).toFixed(1).replace('.0','')}</div>
+                <div class="step-desc">¡Operación terminada con éxito!</div>
+            `;
+            finalRow.appendChild(finalCard);
+            container.appendChild(finalRow);
+        }
+
+        function hasOperations(str) { return /[\+\-\*\/]/.test(str) && isNaN(str); }
+
+        function showTermsStep(expr, container) {
+            let terms = [], currentTerm = "", parenCount = 0;
+            for (let i = 0; i < expr.length; i++) {
+                let char = expr[i];
+                if (char === '(') parenCount++;
+                if (char === ')') parenCount--;
+                if ((char === '+' || char === '-') && parenCount === 0) {
+                    terms.push(currentTerm); terms.push(char); currentTerm = "";
+                } else { currentTerm += char; }
+            }
+            if(currentTerm) terms.push(currentTerm);
+
+            let htmlTerms = terms.map(t => (t==='+'||t==='-') ? ` ${t} ` : `<span class="term-block">${t}</span>`).join('');
+            let row = document.createElement('div');
+            row.className = "step-row full-width-row";
+            row.innerHTML = `
+                <div class="step-card type-terms" style="grid-column: 1 / span 2;">
+                    <div class="step-num">🔍 Paso 1: Separación en Términos</div>
+                    <div class="step-expr">${htmlTerms}</div>
+                    <div class="step-desc">Separamos los bloques usando los signos más y menos que están afuera de los paréntesis.</div>
+                </div>
+            `;
+            container.appendChild(row);
+        }
+
+        function findNextAction(expr) {
+            let parenMatch = expr.match(/\(([^()]+)\)/);
+            if (parenMatch) {
+                let subExpr = parenMatch[1];
+                let internalAction = findNextAction(subExpr);
+                if (internalAction) {
+                    return { ...internalAction, title: "Adentro del Paréntesis 📦", desc: `Dentro del paréntesis: ${internalAction.desc}` };
+                } else {
+                    return { type: "parenthesis", opType: "none", title: "Quitar Paréntesis 🔓", subStr: `(${subExpr})`, result: subExpr, desc: `Sacamos los paréntesis de ${subExpr}.` };
+                }
+            }
+
+            // Captura números enteros o con punto decimal
+            let mdMatch = expr.match(/(\d+(?:\.\d+)?)([\*\/])(\d+(?:\.\d+)?)/);
+            if (mdMatch) {
+                let num1 = parseFloat(mdMatch[1]), op = mdMatch[2], num2 = parseFloat(mdMatch[3]);
+                let res = op === '*' ? num1 * num2 : num1 / num2;
+                // Redondear para evitar decimales flotantes infinitos de JS
+                res = Math.round(res * 100) / 100;
+                return { type: "md", opType: op, num1, num2, title: op === '*' ? "Multiplicación ✖️" : "División ➗", subStr: mdMatch[0], result: res.toString(), desc: `Calculamos ${num1} ${op==='*'?'por':'dividido'} ${num2}.` };
+            }
+
+            let asMatch = expr.match(/(-?\d+(?:\.\d+)?)([\+\-])(\d+(?:\.\d+)?)/);
+            if (asMatch) {
+                let num1 = parseFloat(asMatch[1]), op = asMatch[2], num2 = parseFloat(asMatch[3]);
+                let res = op === '+' ? num1 + num2 : num1 - num2;
+                return { type: "as", opType: op, num1, num2, title: op === '+' ? "Suma ➕" : "Resta ➖", subStr: asMatch[0], result: res.toString(), desc: `Hacemos la operación final de ${num1} ${op} ${num2}.` };
+            }
+            return null;
+        }
+
+        function formatExpressionWithHighlight(fullExpr, target, replacement) {
+            let index = fullExpr.indexOf(target);
+            if (index === -1) return fullExpr;
+            return `${fullExpr.substring(0, index)}<span class="highlight-op">${target}</span>${fullExpr.substring(index + target.length)} ➔ = ${fullExpr.substring(0, index)}${replacement}${fullExpr.substring(index + target.length)}`;
+        }
+
+        // NUEVO MOTOR DIDÁCTICO CON DETECCIÓN Y REDUCCIÓN DE DECIMALES (Como en el cuaderno)
+        function generateDecimalAuxMath(n1, n2, op) {
+            let logText = "";
+            let isN1Decimal = !Number.isInteger(n1);
+            let isN2Decimal = !Number.isInteger(n2);
+
+            // Clonar valores para trabajar la transformación
+            let workingN1 = n1;
+            let workingN2 = n2;
+
+            if ((isN1Decimal || isN2Decimal) && op === '/') {
+                logText += `👉 ¡Tiene comas!\n`;
+                logText += `Corremos la coma 1 lugar\n`;
+                logText += `hacia la derecha:\n`;
+                logText += `${n1} ➔ ${n1 * 10}\n`;
+                logText += `${n2} ➔ ${n2 * 10}\n`;
+                logText += `--------------------\n\n`;
+                workingN1 = n1 * 10;
+                workingN2 = n2 * 10;
+            }
+
+            if (op === '*') {
+                let res = (workingN1 * workingN2).toString();
+                return `  ${workingN1}\nx ${workingN2}\n-------\n  ${res}`;
+            }
+
+            if (op === '/') {
+                if (workingN2 === 0) return "¡No se puede\ndividir por 0!";
+                
+                let cocienteIntegro = Math.floor(workingN1 / workingN2);
+                let resto = workingN1 % workingN2;
+                
+                let output = `  ${workingN1} | ${workingN2}\n`;
+                
+                if (resto === 0) {
+                    output += `   0 / ${cocienteIntegro}\n\n➔ Resultado: ${cocienteIntegro}`;
+                } else {
+                    // Hay resto, se agrega coma decimal en el cociente (ej: 5 / 2 -> 2.5)
+                    let nuevoDividendo = resto * 10;
+                    let subCociente = Math.floor(nuevoDividendo / workingN2);
+                    let restoFinal = nuevoDividendo % workingN2;
+                    
+                    output += `  ${resto}0   | ${cocienteIntegro},${subCociente}\n`;
+                    output += `   ${restoFinal} /\n\n➔ Resultado: ${cocienteIntegro},${subCociente}`;
+                }
+                return logText + output;
+            }
+            return "";
+        }
+
+        processExpression();
+    </script>
+</body>
+</html>
